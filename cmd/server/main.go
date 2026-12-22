@@ -15,8 +15,8 @@ func main(){
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /{key}", cache.Get)
-	mux.HandleFunc("POST /", cache.Set)
-	mux.HandleFunc("DELETE /", cache.Delete)
+	mux.HandleFunc("POST /{key}/{value}", cache.Set)
+	mux.HandleFunc("DELETE /{key}", cache.Delete)
 
 	log.Fatal(http.ListenAndServe(":6379", mux))
 }

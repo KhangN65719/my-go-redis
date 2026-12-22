@@ -32,6 +32,8 @@ func (c *Client) Get(key string)(string, error){
 		return "", err
 	}
 
+	defer resp.Body.Close()
+
 	val, err := io.ReadAll(resp.Body)
 	if err != nil{
 		return "", err
@@ -45,7 +47,22 @@ func (c *Client) Get(key string)(string, error){
 }
 
 func (c *Client) Set(key, value string) (string, error){
-	return "", nil
+	url := c.connectionURL + "/" + key + "/" + value
+
+	resp, err := c.httpClient.Post(url, "", nil)
+	if err != nil{
+		return "", err
+	}
+
+	defer resp.Body.Close()
+
+	code, err := io.ReadAll(resp.Body)
+	if err != nil{
+		return "", err
+	}
+
+
+	return string(code), nil
 }
 
 func (c *Client) Delete(key, value string) (string, error){
