@@ -1,6 +1,7 @@
 package goredis
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -15,19 +16,32 @@ type Client struct{
 
 
 // Instance of client
-func New(URL string) *Client{
-	return &Client{
-		connectionURL: URL,
-		httpClient: &http.Client{},
-	}
+func New(URL string) *Client {
+    transport := http.DefaultTransport.(*http.Transport).Clone()
+
+    transport.MaxIdleConns = 100
+    transport.MaxIdleConnsPerHost = 100
+    transport.MaxConnsPerHost = 100
+
+    return &Client{
+        connectionURL: URL,
+        httpClient: &http.Client{
+            Transport: transport,
+        },
+    }
 }
 
 
 // Grab key from the cache 
-func (c *Client) Get(key string)(string, error){
+func (c *Client) Get(ctx context.Context, key string)(string, error){
 	url := c.connectionURL + "/" + key
 
-	resp, err := c.httpClient.Get(url)
+	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
+	if err != nil{
+		return "", err
+	}
+
+	resp, err := c.httpClient.Do(req)
 	if err != nil{
 		return "", err
 	}
@@ -46,10 +60,15 @@ func (c *Client) Get(key string)(string, error){
 	return string(val), nil
 }
 
-func (c *Client) Set(key, value string) (string, error){
+func (c *Client) Set(ctx context.Context, key, value string) (string, error){
 	url := c.connectionURL + "/" + key + "/" + value
 
-	resp, err := c.httpClient.Post(url, "", nil)
+	req, err := http.NewRequestWithContext(ctx, "POST", url, nil)
+	if err != nil{
+		return "", err
+	}
+
+	resp, err := c.httpClient.Do(req)
 	if err != nil{
 		return "", err
 	}
@@ -60,7 +79,6 @@ func (c *Client) Set(key, value string) (string, error){
 	if err != nil{
 		return "", err
 	}
-
 
 	return string(code), nil
 }

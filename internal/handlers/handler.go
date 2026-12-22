@@ -5,9 +5,9 @@ import "net/http"
 func (c *Cache) Get(w http.ResponseWriter, r *http.Request){
 	key := r.PathValue("key")
 	
-	c.mu.RLock()
+	c.mu.Lock()
 	val, ok := c.Storage[key]
-	c.mu.RUnlock()
+	c.mu.Unlock()
 
 	if !ok{
 		w.WriteHeader(http.StatusNotFound)
