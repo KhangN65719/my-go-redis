@@ -3,6 +3,7 @@ package goredis
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 )
@@ -54,7 +55,7 @@ func (c *Client) Get(ctx context.Context, key string)(string, error){
 	}
 
 	if resp.StatusCode != 200{
-		return resp.Status, errors.New("Nonexistent Key")
+		return resp.Status, fmt.Errorf("Error, status code: %v", resp.StatusCode)
 	}
 
 	return string(val), nil
@@ -83,7 +84,26 @@ func (c *Client) Set(ctx context.Context, key, value string) (string, error){
 	return string(code), nil
 }
 
-func (c *Client) Delete(key, value string) (string, error){
-	return "", nil
+func (c *Client) Delete(ctx context.Context, key string) (string, error){
+	url := c.connectionURL + "/" + key
+
+	req, err := http.NewRequestWithContext(ctx, "DELETE", url, nil)
+	if err != nil{
+		return "", errors.New("Failed to build request")
+	}
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil{
+		return "", errors.New("Failed to send request")
+	}
+
+	defer resp.Body.Close()
+
+	succesCode, err := io.ReadAll(resp.Body)
+	if err != nil{
+		return "", errors.New("Failed to read body")
+	}
+
+	return string(succesCode), nil
 }
 

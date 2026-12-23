@@ -31,5 +31,21 @@ func (c *Cache) Set(w http.ResponseWriter, r *http.Request){
 }
 
 func (c *Cache) Delete(w http.ResponseWriter, r *http.Request){
+	key := r.PathValue("key")
 
+	c.mu.Lock()
+	_, ok := c.Storage[key];
+	if ok{
+		delete(c.Storage, key)
+	}
+	c.mu.Unlock()
+
+	if !ok{
+		w.WriteHeader(http.StatusNotFound)
+		w.Write([]byte("1"))
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte("1"))
 }
