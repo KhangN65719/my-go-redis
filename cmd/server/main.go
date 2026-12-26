@@ -9,13 +9,16 @@ import (
 
 func main(){
 	cache := &handlers.Cache{
-		Storage: make(map[string]string),
+		Storage: make(map[string]handlers.Entries),
+		MaxEntries: 100000,
 	}
+
+	cache.Storage["Name"] = handlers.Entries{Value: "Khang"}
 
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /{key}", cache.Get)
-	mux.HandleFunc("POST /{key}/{value}", cache.Set)
+	mux.HandleFunc("POST /{key}/{value}/{TTL}", cache.Set)
 	mux.HandleFunc("DELETE /{key}", cache.Delete)
 
 	log.Fatal(http.ListenAndServe(":6379", mux))

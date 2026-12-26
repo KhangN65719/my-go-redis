@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 )
 
 // Client struct created for the user to
@@ -61,8 +62,10 @@ func (c *Client) Get(ctx context.Context, key string)(string, error){
 	return string(val), nil
 }
 
-func (c *Client) Set(ctx context.Context, key, value string) (string, error){
-	url := c.connectionURL + "/" + key + "/" + value
+func (c *Client) Set(ctx context.Context, key string, value string, ttl int) (string, error){
+	ttlStr := strconv.Itoa(ttl)
+
+	url := c.connectionURL + "/" + key + "/" + value + "/" + ttlStr
 
 	req, err := http.NewRequestWithContext(ctx, "POST", url, nil)
 	if err != nil{
